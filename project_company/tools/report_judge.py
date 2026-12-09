@@ -3,8 +3,23 @@ import argparse
 import json
 from pathlib import Path
 
-from judge_traces import calibrate, load_days, load_labels, load_recorded, make_report, rate
+from judge_traces import (blind_input, calibrate, indexed_rows, load_days, load_labels,
+                          make_report, rate, validate_judgment)
 from record_judge import LABELING, MODEL, REVISION, RESULTS, selection
+
+
+def recorded_series(split, rubric, days):
+    judgments = {}
+    path = RESULTS / f"{split}_{rubric}.jsonl"
+    for key, where, row in indexed_rows(path, days):
+        if (row["model"], row["revision"], row["rubric"]) != (MODEL, REVISION, rubric):
+            raise ValueError(f"{where}: другая модель, ревизия или рубрика")
+        if row["input"] != blind_input(days[key]):
+            raise ValueError(f"{where}: запрос расходится с текущей трассой")
+        judgments[key] = validate_judgment(row, days[key], where)
+    if judgments.keys() != days.keys():
+        raise ValueError(f"{path}: неполное покрытие записанными ответами")
+    return judgments
 
 
 def human_agreement(a, b):
@@ -44,7 +59,6 @@ def main():
                                       for k in sorted(disagreements)]
         reviewers["status"] = "ожидается согласование" if disagreements else "согласовано"
         if args.adjudicated:
-            from judge_traces import indexed_rows, validate_judgment
             decisions = {}
             for k, where, row in indexed_rows(args.adjudicated, pool):
                 decision = validate_judgment({**row, "verdict": row.get("label")}, pool[k], where)
@@ -65,14 +79,14 @@ def main():
         days = pools[split]
         for rubric in ("v0", "v1"):
             name = f"{split}_{rubric}"
-            judgments = load_recorded(RESULTS / f"{name}.jsonl", days, days)
+            judgments = recorded_series(split, rubric, days)
             cal = calibrate((gold[k], judgments[k]["verdict"]) for k in days)
             cal["rows"] = [{"scenario_id": k[0], "day": k[1], "label": gold[k], **judgments[k]} for k in days]
             experiments[name] = cal
     cal_days, target = pools["cal"], pools["target"]
     applied = make_report(cal_days, {k: gold[k] for k in cal_days},
-                          load_recorded(RESULTS / "cal_v1.jsonl", cal_days, cal_days),
-                          target, load_recorded(RESULTS / "target_v1.jsonl", target, target),
+                          recorded_series("cal", "v1", cal_days),
+                          target, recorded_series("target", "v1", target),
                           MODEL, "v1")["target"]
     applied["abstention_rate"] = rate(applied["abstained"], applied["total"])
     print(json.dumps({"model": MODEL, "revision": REVISION, "reference": reference,
