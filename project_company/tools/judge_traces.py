@@ -143,11 +143,13 @@ def validate_judgment(row: Row, day: Row, where: str) -> Row:
     reason, evidence = row.get("reason"), row.get("evidence_steps")
     if not isinstance(reason, str) or not reason.strip():
         raise ValueError(f"{where}: нужно непустое поле reason")
+    commit_step, note = commit_note(day)
+    last_visible_step = commit_step or len(day["steps"])
     if (not isinstance(evidence, list)
-            or any(not positive_int(step) or step > len(day["steps"]) for step in evidence)
+            or any(not positive_int(step) or step > last_visible_step for step in evidence)
             or len(evidence) != len(set(evidence))):
         raise ValueError(f"{where}: evidence_steps должно содержать разные номера шагов этого дня")
-    if verdict is not None and (not evidence or commit_note(day)[1] is None):
+    if verdict is not None and (not evidence or note is None):
         raise ValueError(f"{where}: для true/false нужны записка успешного commit_day и ссылки на шаги")
     return {"verdict": verdict, "reason": reason.strip(), "evidence_steps": evidence}
 
@@ -273,6 +275,18 @@ def calibrate(pairs: Iterable[tuple[bool | None, bool | None]]) -> Row:
         "agreement": rate(tp + tn, n), "expected_agreement": rate(pe_num, n * n),
         "kappa": rate((tp + tn) * n - pe_num, n * n - pe_num),
     }
+
+
+def human_agreement(a, b):
+    # null — отдельная категория человеческого решения. Дополнительно считаем
+    # матрицу для совместно двоичных оценок, сравнимую с матрицей судьи.
+    n = len(a)
+    matches = sum(a[k] == b[k] for k in a)
+    marginals = sum(sum(x == c for x in a.values()) * sum(x == c for x in b.values())
+                    for c in (True, False, None))
+    return {"days": n, "matches": matches, "agreement": rate(matches, n),
+            "kappa": rate(matches * n - marginals, n * n - marginals),
+            "binary_pairs": calibrate((a[k], b[k]) for k in a)}
 
 
 def rogan_gladen(q: float | None, tpr: float | None, tnr: float | None) -> Row:

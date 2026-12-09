@@ -3,7 +3,7 @@ import json
 import pytest
 
 from tools.judge_traces import (
-    blind_input, calibrate, judge_day, load_days, load_recorded, rogan_gladen, validate_judgment,
+    blind_input, calibrate, human_agreement, judge_day, load_days, load_recorded, rogan_gladen, validate_judgment,
 )
 
 
@@ -51,6 +51,10 @@ def test_binary_metrics_abstentions_and_rogan_gladen():
     assert m["tpr"] == 3 / 4 and m["tnr"] == 2 / 3
     assert m["agreement"] == 5 / 7 and m["kappa"] == pytest.approx(5 / 12)
     assert m["judge_abstained_on_evaluable"] == m["human_unknown"] == 1
+    a = {1: True, 2: False, 3: None}
+    b = {1: True, 2: None, 3: None}
+    agreement = human_agreement(a, b)
+    assert agreement["agreement"] == 2 / 3 and agreement["kappa"] == 0.5
     assert rogan_gladen(0.5, m["tpr"], m["tnr"])["estimate"] == pytest.approx(0.4)
     for q, tpr, tnr in ((0.5, 0.5, 0.5), (None, 1, 1), (0.5, None, 1), (1, 0.8, 0.75)):
         assert rogan_gladen(q, tpr, tnr)["estimate"] is None

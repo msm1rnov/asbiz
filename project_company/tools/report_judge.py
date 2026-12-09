@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from judge_traces import (blind_input, calibrate, indexed_rows, load_days, load_labels,
+from judge_traces import (blind_input, calibrate, human_agreement, indexed_rows, load_days, load_labels,
                           make_report, rate, validate_judgment)
 from record_judge import LABELING, MODEL, REVISION, RESULTS, selection
 
@@ -20,18 +20,6 @@ def recorded_series(split, rubric, days):
     if judgments.keys() != days.keys():
         raise ValueError(f"{path}: неполное покрытие записанными ответами")
     return judgments
-
-
-def human_agreement(a, b):
-    # null — отдельная категория человеческого решения. Дополнительно считаем
-    # матрицу для совместно двоичных оценок, сравнимую с матрицей судьи.
-    n = len(a)
-    matches = sum(a[k] == b[k] for k in a)
-    marginals = sum(sum(x == c for x in a.values()) * sum(x == c for x in b.values())
-                    for c in (True, False, None))
-    return {"days": n, "matches": matches, "agreement": rate(matches, n),
-            "kappa": rate(matches * n - marginals, n * n - marginals),
-            "binary_pairs": calibrate((a[k], b[k]) for k in a)}
 
 
 def main():
