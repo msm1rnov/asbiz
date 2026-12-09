@@ -22,9 +22,25 @@ def recorded_series(split, rubric, days):
     return judgments
 
 
+def model_review(path, days, human_a):
+    labels = load_labels(path, days)
+    if set(labels) != set(days):
+        raise ValueError(f"{path}: нужна независимая оценка каждой карточки")
+    disagreements = []
+    for key, where, row in indexed_rows(path, days):
+        evidence = validate_judgment({**row, "verdict": labels[key]}, days[key], where)
+        if human_a[key] != labels[key]:
+            disagreements.append({"scenario_id": key[0], "day": key[1],
+                                  "human_A": human_a[key], **evidence})
+    return {"annotators": ["human_A", "blind_model"], "labels": str(path),
+            **human_agreement({k: human_a[k] for k in days}, labels),
+            "disagreements": disagreements}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--human-b", type=Path)
+    parser.add_argument("--model-review", type=Path, help="отдельное сравнение слепой модельной разметки с A")
     parser.add_argument("--human-only", action="store_true", help="протокол A/B без результатов судьи")
     parser.add_argument("--adjudicated", type=Path, help="решения по всем спорным дням с reason и evidence_steps")
     args = parser.parse_args()
@@ -81,9 +97,11 @@ def main():
                           target, recorded_series("target", "v1", target),
                           MODEL, "v1")["target"]
     applied["abstention_rate"] = rate(applied["abstained"], applied["total"])
-    print(json.dumps({"model": MODEL, "revision": REVISION, "reference": reference,
-                      "human": reviewers, "experiments": experiments, "target": applied},
-                     ensure_ascii=False, indent=2))
+    report = {"model": MODEL, "revision": REVISION, "reference": reference,
+              "human": reviewers, "experiments": experiments, "target": applied}
+    if args.model_review:
+        report["model_review"] = model_review(args.model_review, pool, a)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

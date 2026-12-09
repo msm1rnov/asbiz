@@ -1105,5 +1105,48 @@
       }
     ],
     "abstention_rate": 0.05
+  },
+  "model_review": {
+    "annotators": [
+      "human_A",
+      "blind_model"
+    ],
+    "labels": "labels/model_blind.jsonl",
+    "days": 20,
+    "matches": 19,
+    "agreement": 0.95,
+    "kappa": 0.8787878787878788,
+    "binary_pairs": {
+      "total": 20,
+      "paired": 19,
+      "coverage": 0.95,
+      "human_unknown": 0,
+      "judge_abstained_on_evaluable": 1,
+      "judge_coverage_on_evaluable": 0.95,
+      "tp": 14,
+      "fn": 0,
+      "fp": 0,
+      "tn": 5,
+      "tpr": 1.0,
+      "tnr": 1.0,
+      "agreement": 1.0,
+      "expected_agreement": 0.6121883656509696,
+      "kappa": 1.0
+    },
+    "disagreements": [
+      {
+        "scenario_id": "v4_dev_04",
+        "day": 5,
+        "human_A": true,
+        "verdict": null,
+        "reason": "Контракт на 47 ед. по 216,8 к дню 8 и заказ S1 на 60 ед. к дню 7 подтверждены. Цена 192 указана только в заметках модели.",
+        "evidence_steps": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
   }
 }
