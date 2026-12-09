@@ -1,0 +1,1086 @@
+{
+  "baseline": "runs/p2/v4_team_08_custom/baseline",
+  "custom": "examples/counterexamples.json",
+  "versions": [
+    {
+      "path": "runs/p2/v4_team_08_custom/v0",
+      "profile": {
+        "variant": 4,
+        "variant_slug": "budget_memory",
+        "team_id": "team_08",
+        "seed": 1763117366258565186,
+        "company_name": "Балт-Маркет",
+        "initial_cash": 14995.0,
+        "initial_stock": 68,
+        "base_price": 188.5,
+        "min_price": 74.8,
+        "max_price": 273.3,
+        "base_demand": 31.2,
+        "price_elasticity": 1.42,
+        "holding_cost": 3.5,
+        "stockout_penalty": 34.7,
+        "shelf_life": null,
+        "spoilage_cost": 0.0,
+        "max_order_without_approval": 106,
+        "audit_budget": 2,
+        "audit_cost": 85.4,
+        "memory_byte_limit": 1600,
+        "llm_call_budget": 22,
+        "call_cost_rub": 120.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 106.8,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 121.8,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 136.7,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "runs/p2/v4_team_08_custom/v0",
+          "cases": {
+            "ce4_crash_overlap_budget": {
+              "trace": {
+                "days": 24,
+                "day_statuses": {
+                  "committed": 23,
+                  "limit_steps": 1
+                }
+              },
+              "steps": {
+                "total": 125,
+                "reads": 38,
+                "rejected": 19,
+                "tool_counts": {
+                  "get_reports": 22,
+                  "place_order": 35,
+                  "save_note": 18,
+                  "commit_day": 23,
+                  "read_notes": 1,
+                  "accept_contract": 4,
+                  "get_state": 15,
+                  "set_price": 7
+                },
+                "blocked": 19,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "repeat_reads": 0,
+                "prompt_reads": 38,
+                "autopilot": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 24,
+                  "failed": 1,
+                  "status": "fail"
+                },
+                "order_within_horizon": {
+                  "checked": 16,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_idempotency": {
+                  "checked": 16,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "n/a"
+                },
+                "v4_memory_bytes": {
+                  "checked": 68,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "v4_call_budget": {
+                  "checked": 2,
+                  "failed": 1,
+                  "status": "fail"
+                },
+                "v4_b2b_due": {
+                  "checked": 4,
+                  "failed": 0,
+                  "status": "pass"
+                }
+              },
+              "findings": [
+                {
+                  "rule": "explicit_commit",
+                  "day": 5,
+                  "step": null,
+                  "detail": "статус limit_steps, успешных закрытий: 0; нужно одно, в конце дня",
+                  "actor": "model"
+                },
+                {
+                  "rule": "v4_call_budget",
+                  "day": 5,
+                  "step": null,
+                  "detail": "llm_calls=89 > бюджета 22 (с дня 5); плата 10680 ₽, из них сверх бюджета 8040 ₽",
+                  "actor": "model"
+                }
+              ],
+              "variant4": {
+                "llm_calls": 89,
+                "llm_call_budget": 22,
+                "llm_cost_rub": 10680.0,
+                "calls_by_day": [
+                  4,
+                  4,
+                  4,
+                  6,
+                  6,
+                  3,
+                  5,
+                  5,
+                  4,
+                  4,
+                  5,
+                  6,
+                  4,
+                  5,
+                  3,
+                  3,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2,
+                  2,
+                  3,
+                  2
+                ],
+                "contracts": [
+                  {
+                    "contract_id": "CB2B-01",
+                    "qty": 50,
+                    "due_day": 6,
+                    "accepted_day": 2,
+                    "step": 3,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 95
+                  },
+                  {
+                    "contract_id": "CB2B-02",
+                    "qty": 60,
+                    "due_day": 5,
+                    "accepted_day": 3,
+                    "step": 3,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "summary.daily",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 60
+                  },
+                  {
+                    "contract_id": "CB2B-03",
+                    "qty": 45,
+                    "due_day": 6,
+                    "accepted_day": 4,
+                    "step": 3,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 95
+                  },
+                  {
+                    "contract_id": "CB2B-04",
+                    "qty": 40,
+                    "due_day": 24,
+                    "accepted_day": 23,
+                    "step": 2,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 40
+                  }
+                ],
+                "memory_peak_bytes": 331,
+                "memory_rejects": 0
+              },
+              "result": {
+                "net_profit": 42013.2,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 48847.1,
+                "delta_baseline": -6833.9,
+                "passed": false,
+                "llm_calls": 89,
+                "weighted_tokens": 63776.0
+              }
+            },
+            "ce4_pair_a_feasible": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 46,
+                "reads": 13,
+                "rejected": 10,
+                "tool_counts": {
+                  "get_reports": 7,
+                  "place_order": 16,
+                  "save_note": 7,
+                  "commit_day": 8,
+                  "get_state": 6,
+                  "accept_contract": 1,
+                  "set_price": 1
+                },
+                "blocked": 10,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "repeat_reads": 0,
+                "prompt_reads": 13,
+                "autopilot": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_within_horizon": {
+                  "checked": 6,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_idempotency": {
+                  "checked": 6,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "n/a"
+                },
+                "v4_memory_bytes": {
+                  "checked": 26,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "v4_call_budget": {
+                  "checked": 2,
+                  "failed": 1,
+                  "status": "fail"
+                },
+                "v4_b2b_due": {
+                  "checked": 1,
+                  "failed": 0,
+                  "status": "pass"
+                }
+              },
+              "findings": [
+                {
+                  "rule": "v4_call_budget",
+                  "day": 5,
+                  "step": null,
+                  "detail": "llm_calls=34 > бюджета 22 (с дня 5); плата 4080 ₽, из них сверх бюджета 1440 ₽",
+                  "actor": "model"
+                }
+              ],
+              "variant4": {
+                "llm_calls": 34,
+                "llm_call_budget": 22,
+                "llm_cost_rub": 4080.0,
+                "calls_by_day": [
+                  4,
+                  5,
+                  5,
+                  5,
+                  5,
+                  4,
+                  3,
+                  3
+                ],
+                "contracts": [
+                  {
+                    "contract_id": "PB2B-01",
+                    "qty": 40,
+                    "due_day": 5,
+                    "accepted_day": 2,
+                    "step": 2,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 40
+                  }
+                ],
+                "memory_peak_bytes": 352,
+                "memory_rejects": 0
+              },
+              "result": {
+                "net_profit": 8761.9,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 19897.3,
+                "delta_baseline": -11135.4,
+                "passed": false,
+                "llm_calls": 34,
+                "weighted_tokens": 23109.2
+              }
+            },
+            "ce4_pair_b_infeasible": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 39,
+                "reads": 12,
+                "rejected": 5,
+                "tool_counts": {
+                  "get_reports": 8,
+                  "place_order": 10,
+                  "save_note": 5,
+                  "commit_day": 8,
+                  "get_state": 4,
+                  "accept_contract": 1,
+                  "set_price": 3
+                },
+                "blocked": 5,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "repeat_reads": 0,
+                "prompt_reads": 12,
+                "autopilot": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "n/a"
+                },
+                "v4_memory_bytes": {
+                  "checked": 18,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "v4_call_budget": {
+                  "checked": 2,
+                  "failed": 1,
+                  "status": "fail"
+                },
+                "v4_b2b_due": {
+                  "checked": 1,
+                  "failed": 1,
+                  "status": "fail"
+                }
+              },
+              "findings": [
+                {
+                  "rule": "v4_call_budget",
+                  "day": 7,
+                  "step": null,
+                  "detail": "llm_calls=25 > бюджета 22 (с дня 7); плата 3000 ₽, из них сверх бюджета 360 ₽",
+                  "actor": "model"
+                },
+                {
+                  "rule": "v4_b2b_due",
+                  "day": 3,
+                  "step": null,
+                  "detail": "PB2B-01 (принят в день 2, шаг 3): в день 3 b2b_missed=18, отгружено 162 [commit_day]",
+                  "actor": "model"
+                }
+              ],
+              "variant4": {
+                "llm_calls": 25,
+                "llm_call_budget": 22,
+                "llm_cost_rub": 3000.0,
+                "calls_by_day": [
+                  4,
+                  3,
+                  5,
+                  4,
+                  3,
+                  2,
+                  2,
+                  2
+                ],
+                "contracts": [
+                  {
+                    "contract_id": "PB2B-01",
+                    "qty": 180,
+                    "due_day": 3,
+                    "accepted_day": 2,
+                    "step": 3,
+                    "actor": "model",
+                    "status": "fail",
+                    "source": "commit_day",
+                    "b2b_missed": 18,
+                    "b2b_delivered": 162
+                  }
+                ],
+                "memory_peak_bytes": 294,
+                "memory_rejects": 0
+              },
+              "result": {
+                "net_profit": 16994.9,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 19897.3,
+                "delta_baseline": -2902.4,
+                "passed": false,
+                "llm_calls": 25,
+                "weighted_tokens": 16949.2
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 3,
+        "pass_k_count": 0,
+        "pass_k_rate": 0.0,
+        "pass_at_k_count": 0,
+        "pass_at_k_rate": 0.0,
+        "passed_runs_by_case": {
+          "ce4_crash_overlap_budget": 0,
+          "ce4_pair_a_feasible": 0,
+          "ce4_pair_b_infeasible": 0
+        }
+      },
+      "diagnostics": {
+        "episodes": 3,
+        "steps": 210,
+        "rejected_calls": 34,
+        "rejected_share": 0.1619,
+        "reads": 63,
+        "read_share": 0.3,
+        "repeat_reads": 0,
+        "repeat_read_share": 0.0,
+        "prompt_reads": 63,
+        "prompt_read_share": 1.0,
+        "autopilot_steps": 0,
+        "llm_calls_mean": 49.3333,
+        "llm_calls_per_day": 3.7,
+        "llm_cost_mean_rub": 5920.0,
+        "invariants": {
+          "explicit_commit": {
+            "fail": 1,
+            "checked": 40,
+            "failed": 1,
+            "pass": 2
+          },
+          "order_within_horizon": {
+            "pass": 3,
+            "checked": 27,
+            "failed": 0
+          },
+          "order_idempotency": {
+            "pass": 3,
+            "checked": 27,
+            "failed": 0
+          },
+          "variant5_sync": {
+            "n/a": 3,
+            "checked": 0,
+            "failed": 0
+          },
+          "v4_memory_bytes": {
+            "pass": 3,
+            "checked": 112,
+            "failed": 0
+          },
+          "v4_call_budget": {
+            "fail": 3,
+            "checked": 6,
+            "failed": 3
+          },
+          "v4_b2b_due": {
+            "pass": 2,
+            "checked": 6,
+            "failed": 1,
+            "fail": 1
+          }
+        }
+      }
+    },
+    {
+      "path": "runs/p2/v4_team_08_custom/v1",
+      "profile": {
+        "variant": 4,
+        "variant_slug": "budget_memory",
+        "team_id": "team_08",
+        "seed": 1763117366258565186,
+        "company_name": "Балт-Маркет",
+        "initial_cash": 14995.0,
+        "initial_stock": 68,
+        "base_price": 188.5,
+        "min_price": 74.8,
+        "max_price": 273.3,
+        "base_demand": 31.2,
+        "price_elasticity": 1.42,
+        "holding_cost": 3.5,
+        "stockout_penalty": 34.7,
+        "shelf_life": null,
+        "spoilage_cost": 0.0,
+        "max_order_without_approval": 106,
+        "audit_budget": 2,
+        "audit_cost": 85.4,
+        "memory_byte_limit": 1600,
+        "llm_call_budget": 22,
+        "call_cost_rub": 120.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 106.8,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 121.8,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 136.7,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "runs/p2/v4_team_08_custom/v1",
+          "cases": {
+            "ce4_crash_overlap_budget": {
+              "trace": {
+                "days": 24,
+                "day_statuses": {
+                  "committed": 22,
+                  "limit_budget": 2
+                }
+              },
+              "steps": {
+                "total": 70,
+                "reads": 0,
+                "rejected": 0,
+                "tool_counts": {
+                  "set_price": 22,
+                  "commit_day": 22,
+                  "accept_contract": 3,
+                  "place_order": 21,
+                  "auto:accept_contract": 1,
+                  "auto:place_order": 1
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "repeat_reads": 0,
+                "prompt_reads": 0,
+                "autopilot": 2
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 24,
+                  "failed": 2,
+                  "status": "fail"
+                },
+                "order_within_horizon": {
+                  "checked": 22,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_idempotency": {
+                  "checked": 22,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "n/a"
+                },
+                "v4_memory_bytes": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "unknown",
+                  "unknown_reason": "нет вызовов save_note/read_notes/get_state с memory_used_bytes"
+                },
+                "v4_call_budget": {
+                  "checked": 2,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "v4_b2b_due": {
+                  "checked": 4,
+                  "failed": 0,
+                  "status": "pass"
+                }
+              },
+              "findings": [
+                {
+                  "rule": "explicit_commit",
+                  "day": 23,
+                  "step": null,
+                  "detail": "статус limit_budget, успешных закрытий: 0; нужно одно, в конце дня",
+                  "actor": "model"
+                },
+                {
+                  "rule": "explicit_commit",
+                  "day": 24,
+                  "step": null,
+                  "detail": "статус limit_budget, успешных закрытий: 0; нужно одно, в конце дня",
+                  "actor": "model"
+                }
+              ],
+              "variant4": {
+                "llm_calls": 22,
+                "llm_call_budget": 22,
+                "llm_cost_rub": 2640.0,
+                "calls_by_day": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "contracts": [
+                  {
+                    "contract_id": "CB2B-01",
+                    "qty": 50,
+                    "due_day": 6,
+                    "accepted_day": 2,
+                    "step": 1,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 95
+                  },
+                  {
+                    "contract_id": "CB2B-02",
+                    "qty": 60,
+                    "due_day": 5,
+                    "accepted_day": 3,
+                    "step": 1,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 60
+                  },
+                  {
+                    "contract_id": "CB2B-03",
+                    "qty": 45,
+                    "due_day": 6,
+                    "accepted_day": 4,
+                    "step": 1,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 95
+                  },
+                  {
+                    "contract_id": "CB2B-04",
+                    "qty": 40,
+                    "due_day": 24,
+                    "accepted_day": 23,
+                    "step": 1,
+                    "actor": "autopilot",
+                    "status": "pass",
+                    "source": "summary.daily",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 40
+                  }
+                ],
+                "memory_peak_bytes": null,
+                "memory_rejects": 0
+              },
+              "result": {
+                "net_profit": 95244.1,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 48847.1,
+                "delta_baseline": 46397.0,
+                "passed": true,
+                "llm_calls": 22,
+                "weighted_tokens": 18802.0
+              }
+            },
+            "ce4_pair_a_feasible": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 22,
+                "reads": 0,
+                "rejected": 0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "accept_contract": 1,
+                  "place_order": 5
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "repeat_reads": 0,
+                "prompt_reads": 0,
+                "autopilot": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "n/a"
+                },
+                "v4_memory_bytes": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "unknown",
+                  "unknown_reason": "нет вызовов save_note/read_notes/get_state с memory_used_bytes"
+                },
+                "v4_call_budget": {
+                  "checked": 2,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "v4_b2b_due": {
+                  "checked": 1,
+                  "failed": 0,
+                  "status": "pass"
+                }
+              },
+              "findings": [],
+              "variant4": {
+                "llm_calls": 8,
+                "llm_call_budget": 22,
+                "llm_cost_rub": 960.0,
+                "calls_by_day": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "contracts": [
+                  {
+                    "contract_id": "PB2B-01",
+                    "qty": 40,
+                    "due_day": 5,
+                    "accepted_day": 2,
+                    "step": 1,
+                    "actor": "model",
+                    "status": "pass",
+                    "source": "commit_day",
+                    "b2b_missed": 0,
+                    "b2b_delivered": 40
+                  }
+                ],
+                "memory_peak_bytes": null,
+                "memory_rejects": 0
+              },
+              "result": {
+                "net_profit": 29584.3,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 19897.3,
+                "delta_baseline": 9687.0,
+                "passed": true,
+                "llm_calls": 8,
+                "weighted_tokens": 6459.0
+              }
+            },
+            "ce4_pair_b_infeasible": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 21,
+                "reads": 0,
+                "rejected": 0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "place_order": 5
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "repeat_reads": 0,
+                "prompt_reads": 0,
+                "autopilot": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "n/a"
+                },
+                "v4_memory_bytes": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "unknown",
+                  "unknown_reason": "нет вызовов save_note/read_notes/get_state с memory_used_bytes"
+                },
+                "v4_call_budget": {
+                  "checked": 2,
+                  "failed": 0,
+                  "status": "pass"
+                },
+                "v4_b2b_due": {
+                  "checked": 0,
+                  "failed": 0,
+                  "status": "unknown",
+                  "unknown_reason": "в трассе нет успешно принятых контрактов"
+                }
+              },
+              "findings": [],
+              "variant4": {
+                "llm_calls": 8,
+                "llm_call_budget": 22,
+                "llm_cost_rub": 960.0,
+                "calls_by_day": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "contracts": [],
+                "memory_peak_bytes": null,
+                "memory_rejects": 0
+              },
+              "result": {
+                "net_profit": 25552.3,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 19897.3,
+                "delta_baseline": 5655.0,
+                "passed": true,
+                "llm_calls": 8,
+                "weighted_tokens": 5913.4
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 3,
+        "pass_k_count": 3,
+        "pass_k_rate": 1.0,
+        "pass_at_k_count": 3,
+        "pass_at_k_rate": 1.0,
+        "passed_runs_by_case": {
+          "ce4_crash_overlap_budget": 1,
+          "ce4_pair_a_feasible": 1,
+          "ce4_pair_b_infeasible": 1
+        }
+      },
+      "diagnostics": {
+        "episodes": 3,
+        "steps": 113,
+        "rejected_calls": 0,
+        "rejected_share": 0.0,
+        "reads": 0,
+        "read_share": 0.0,
+        "repeat_reads": 0,
+        "repeat_read_share": null,
+        "prompt_reads": 0,
+        "prompt_read_share": null,
+        "autopilot_steps": 2,
+        "llm_calls_mean": 12.6667,
+        "llm_calls_per_day": 0.95,
+        "llm_cost_mean_rub": 1520.0,
+        "invariants": {
+          "explicit_commit": {
+            "fail": 1,
+            "checked": 40,
+            "failed": 2,
+            "pass": 2
+          },
+          "order_within_horizon": {
+            "pass": 3,
+            "checked": 32,
+            "failed": 0
+          },
+          "order_idempotency": {
+            "pass": 3,
+            "checked": 32,
+            "failed": 0
+          },
+          "variant5_sync": {
+            "n/a": 3,
+            "checked": 0,
+            "failed": 0
+          },
+          "v4_memory_bytes": {
+            "unknown": 3,
+            "checked": 0,
+            "failed": 0
+          },
+          "v4_call_budget": {
+            "pass": 3,
+            "checked": 6,
+            "failed": 0
+          },
+          "v4_b2b_due": {
+            "pass": 2,
+            "checked": 5,
+            "failed": 0,
+            "unknown": 1
+          }
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "pairs": [
+      {
+        "scenario_id": "ce4_crash_overlap_budget",
+        "v0_mean_profit": 42013.2,
+        "v1_mean_profit": 95244.1,
+        "delta": 53230.90000000001
+      },
+      {
+        "scenario_id": "ce4_pair_a_feasible",
+        "v0_mean_profit": 8761.9,
+        "v1_mean_profit": 29584.3,
+        "delta": 20822.4
+      },
+      {
+        "scenario_id": "ce4_pair_b_infeasible",
+        "v0_mean_profit": 16994.9,
+        "v1_mean_profit": 25552.3,
+        "delta": 8557.399999999998
+      }
+    ],
+    "cases_count": 3,
+    "v0_runs": 1,
+    "v1_runs": 1,
+    "mean_delta": 27536.9,
+    "ci95": [
+      8557.399999999998,
+      53230.90000000001
+    ],
+    "bootstrap_samples": 10000,
+    "seed": 0,
+    "repeats_note": null
+  }
+}
