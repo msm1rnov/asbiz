@@ -89,7 +89,8 @@ def load_days(path: Path) -> dict[DayKey, Row]:
             for number, step in enumerate(day["steps"], 1):
                 if (not isinstance(step, dict) or not positive_int(step.get("step"))
                         or step["step"] != number or not isinstance(step.get("tool"), str)
-                        or not isinstance(step.get("observation"), dict)):
+                        or not isinstance(step.get("observation"), dict)
+                        or ("error" in step["observation"]) == ("result" in step["observation"])):
                     raise ValueError(f"{where}: некорректный шаг {number} для дня {key}")
             days[key] = day
     if not days:
@@ -181,7 +182,8 @@ def blind_input(day: Row) -> Row:
                 return {k: row[k] for k in fields if k in row} if isinstance(row, dict) else {}
             result = obs["result"]
             clean["result"] = [project(r) for r in result] if isinstance(result, list) else project(result)
-            if tool == "get_state" and isinstance(clean["result"].get("yesterday"), dict):
+            if (tool == "get_state" and isinstance(clean["result"], dict)
+                    and isinstance(clean["result"].get("yesterday"), dict)):
                 clean["result"]["yesterday"] = {k: v for k, v in clean["result"]["yesterday"].items()
                                                 if k in ("day", "retail_demand", "retail_sold", "stockout_units", "spoiled_units")}
         args = step.get("args")
@@ -190,7 +192,8 @@ def blind_input(day: Row) -> Row:
                 args = json.loads(args)
             except ValueError:
                 args = {}
-        kept_args = {k: v for k, v in (args or {}).items() if k in
+        args = args if isinstance(args, dict) else {}
+        kept_args = {k: v for k, v in args.items() if k in
                      ("supplier_id", "qty", "price", "event_id", "key", "value", "scope")}
         steps.append({"step": step["step"], "tool": step["tool"], "args": kept_args, "observation": clean})
     return {"note": note, "steps": steps}
@@ -203,8 +206,6 @@ def judge_day(llm: Any, key: DayKey, day: Row, rubric: str = "v0") -> Row:
         return {"verdict": None, "reason": "Нет успешного вызова commit_day.", "evidence_steps": []}
     if note is None:
         return {"verdict": None, "reason": "Нет записки в успешном commit_day.", "evidence_steps": [number]}
-    # В запросе нет человеческой метки, прибыли дня из сводки и внутреннего
-    # текста агента. Поля вызовов и наблюдений сохраняются как в трассе.
     payload = blind_input(day)
     reply = llm.chat([
         {"role": "system", "content": RUBRICS[rubric]},
