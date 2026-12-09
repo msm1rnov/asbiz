@@ -25,10 +25,11 @@ def recorded_series(split, rubric, days):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--human-b", type=Path)
+    parser.add_argument("--human-only", action="store_true", help="протокол A/B без результатов судьи")
     parser.add_argument("--adjudicated", type=Path, help="решения по всем спорным дням с reason и evidence_steps")
     args = parser.parse_args()
-    if args.adjudicated and not args.human_b:
-        parser.error("--adjudicated требует --human-b")
+    if (args.human_only or args.adjudicated) and not args.human_b:
+        parser.error("--human-only и --adjudicated требуют --human-b")
     pools = {split: selection(split) for split in ("cal", "holdout", "target")}
     families = [{s.replace("_lab_", "_dev_") for s, _ in days} for days in pools.values()]
     if any(families[i] & families[j] for i, j in ((0, 1), (0, 2), (1, 2))):
@@ -62,6 +63,9 @@ def main():
             reference = "human_consensus"
             Path("labels/consensus.jsonl").write_text("".join(
                 json.dumps({"scenario_id": k[0], "day": k[1], "label": v}) + "\n" for k, v in sorted(gold.items())))
+    if args.human_only:
+        print(json.dumps(reviewers, ensure_ascii=False, indent=2))
+        return
     experiments = {}
     for split in ("cal", "holdout"):
         days = pools[split]
