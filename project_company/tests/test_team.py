@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 from company.agent import _day_prompt_v1, plan_day, run_day_agent, run_episode
 from company.scenarios import generate_company_profile, generate_scenarios
@@ -10,6 +11,7 @@ from company.sim import CompanySim
 from company.tools import (
     CallBudget,
     ToolContext,
+    _supplier_eta,
     build_registry,
     contract_feasibility,
     default_order_policy,
@@ -30,6 +32,15 @@ def make(days: int = 10):
 
 
 # --- 1. Кодовые ограничения варианта 4 ---------------------------------------
+
+
+def test_supplier_eta_uses_recent_public_shipments_on_custom_delay():
+    shipments = [{"order_id": "ORD-D03-01", "supplier_id": "S1", "eta_day": 9}]
+    state = {"suppliers": [{"supplier_id": "S1", "base_lead_time": 2}], "in_transit": shipments}
+    sim = SimpleNamespace(day=4, get_state=lambda: state)
+    assert _supplier_eta(sim, "S1") == 10
+    sim.day = 5
+    assert _supplier_eta(sim, "S1") == 7
 
 
 def test_note_guard_rejects_before_overflow_and_evicts_on_request():
