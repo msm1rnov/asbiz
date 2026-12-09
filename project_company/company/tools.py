@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Type
 
@@ -110,14 +111,29 @@ def expected_daily_demand(sim: CompanySim, price: Optional[float] = None) -> flo
 
 
 def _supplier_eta(sim: CompanySim, supplier_id: str) -> int:
-    spec = sim.suppliers[supplier_id]
+    """Ожидаемый день прихода заказа, размещённого сегодня, только по публичному состоянию.
+
+    Базовый срок берём из get_state()["suppliers"]. Задержку не читаем из внутренних
+    полей симулятора, а оцениваем по наблюдаемым заказам этого поставщика в пути:
+    eta_day − день заказа (из order_id вида ORD-DNN-..) − базовый срок. Учитываем
+    только заказы за последние 2 дня; ограничение: задержку, о которой ещё не было
+    заказа, оценка не видит (на dev варианта 4 задержек нет).
+    """
+    state = sim.get_state()
+    base = next(s["base_lead_time"] for s in state["suppliers"] if s["supplier_id"] == supplier_id)
     extra = 0
-    delays = getattr(sim, "_supplier_delays", {})
-    if supplier_id in delays:
-        until_day, extra_days = delays[supplier_id]
-        if sim.day <= until_day:
-            extra = extra_days
-    return sim.day + spec.lead_time + extra
+    latest_day = -1
+    for sh in state.get("in_transit", []):
+        if sh["supplier_id"] != supplier_id:
+            continue
+        m = re.match(r"ORD-D(\d+)-", sh["order_id"])
+        if not m:
+            continue
+        ordered = int(m.group(1))
+        if ordered >= sim.day - 1 and ordered > latest_day:
+            latest_day = ordered
+            extra = max(0, sh["eta_day"] - ordered - base)
+    return sim.day + base + extra
 
 
 def find_offer(sim: CompanySim, event_id: str) -> Optional[Dict[str, Any]]:
