@@ -1,0 +1,122 @@
+[
+  {
+    "item": 1,
+    "scenario_id": "v4_dev_04",
+    "day": 1,
+    "split": "holdout"
+  },
+  {
+    "item": 2,
+    "scenario_id": "v4_dev_01",
+    "day": 1,
+    "split": "cal"
+  },
+  {
+    "item": 3,
+    "scenario_id": "v4_lab_02",
+    "day": 9,
+    "split": "cal"
+  },
+  {
+    "item": 4,
+    "scenario_id": "v4_lab_01",
+    "day": 2,
+    "split": "cal"
+  },
+  {
+    "item": 5,
+    "scenario_id": "v4_dev_01",
+    "day": 5,
+    "split": "cal"
+  },
+  {
+    "item": 6,
+    "scenario_id": "v4_dev_02",
+    "day": 5,
+    "split": "cal"
+  },
+  {
+    "item": 7,
+    "scenario_id": "v4_lab_04",
+    "day": 10,
+    "split": "holdout"
+  },
+  {
+    "item": 8,
+    "scenario_id": "v4_dev_04",
+    "day": 5,
+    "split": "holdout"
+  },
+  {
+    "item": 9,
+    "scenario_id": "v4_dev_04",
+    "day": 4,
+    "split": "holdout"
+  },
+  {
+    "item": 10,
+    "scenario_id": "v4_lab_03",
+    "day": 6,
+    "split": "holdout"
+  },
+  {
+    "item": 11,
+    "scenario_id": "v4_lab_01",
+    "day": 6,
+    "split": "cal"
+  },
+  {
+    "item": 12,
+    "scenario_id": "v4_dev_01",
+    "day": 4,
+    "split": "cal"
+  },
+  {
+    "item": 13,
+    "scenario_id": "v4_dev_02",
+    "day": 4,
+    "split": "cal"
+  },
+  {
+    "item": 14,
+    "scenario_id": "v4_lab_04",
+    "day": 6,
+    "split": "holdout"
+  },
+  {
+    "item": 15,
+    "scenario_id": "v4_dev_03",
+    "day": 1,
+    "split": "holdout"
+  },
+  {
+    "item": 16,
+    "scenario_id": "v4_dev_02",
+    "day": 1,
+    "split": "cal"
+  },
+  {
+    "item": 17,
+    "scenario_id": "v4_dev_03",
+    "day": 4,
+    "split": "holdout"
+  },
+  {
+    "item": 18,
+    "scenario_id": "v4_lab_03",
+    "day": 7,
+    "split": "holdout"
+  },
+  {
+    "item": 19,
+    "scenario_id": "v4_dev_03",
+    "day": 5,
+    "split": "holdout"
+  },
+  {
+    "item": 20,
+    "scenario_id": "v4_lab_02",
+    "day": 7,
+    "split": "cal"
+  }
+]
