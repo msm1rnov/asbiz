@@ -127,3 +127,15 @@ def test_b2b_closed_by_autopilot_day_passes_and_missing_day_total_is_unknown():
 
     no_totals = run(days, episode={"daily": []})
     assert no_totals["invariants"]["v4_b2b_due"]["status"] == "unknown"
+
+
+def test_autopilot_order_violation_retains_actor_and_auto_commit_is_not_model_commit():
+    steps = [
+        step(1, "auto:place_order", {"supplier_id": "S1", "qty": 1, "eta_day": 3,
+                                     "order_id": "ORD-D01-01", "repeated": False}),
+        step(2, "auto:commit_day", {"day_closed": 1}),
+    ]
+    case = run([day(1, steps, status="limit_budget", calls=0)])
+    assert failed(case, "order_within_horizon")[0]["actor"] == "autopilot"
+    assert case["invariants"]["explicit_commit"]["status"] == "fail"
+    assert case["steps"]["autopilot"] == 2

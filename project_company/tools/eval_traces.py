@@ -262,7 +262,7 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
                     step_counts["blocked"] += 1
                 elif obs.get("retry") is True:
                     step_counts["retry_true"] += 1
-                    previous_retry = tool
+                    previous_retry = raw_tool
                 else:
                     step_counts["retry_false"] += 1
                 continue  # Отклонённая попытка не меняет состояние компании.
@@ -293,7 +293,8 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
                                       "due_day": result.get("due_day"), "accepted_day": number_in_trace,
                                       "step": idx, "actor": actor})
             if tool == "commit_day":
-                commits.append((idx, result.get("day_closed")))
+                if actor == "model":
+                    commits.append((idx, result.get("day_closed")))
             elif tool == "sync_departments" and not commits and result.get("synced") is True:
                 synced = True
             elif tool == "place_order":
@@ -310,8 +311,8 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
                     orders[key] = order_id
                     order_ids.add(order_id)
                     check("order_within_horizon", eta <= horizon,
-                          f"доставка в день {eta} при горизонте {horizon}", idx)
-                check("order_idempotency", ok, "неверный идентификатор или флаг повтора заказа", idx)
+                          f"доставка в день {eta} при горизонте {horizon}", idx, actor)
+                check("order_idempotency", ok, "неверный идентификатор или флаг повтора заказа", idx, actor)
             if not commits and first_change is None and (
                 tool == "set_price" or (tool in {"place_order", "accept_contract"} and result.get("repeated") is False)
             ):
