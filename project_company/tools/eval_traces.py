@@ -322,7 +322,8 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
         model_steps = sum(1 for st in steps if not str(st.get("tool", "")).startswith(AUTO_PREFIX))
         check("explicit_commit", status == "committed" and commits == [(model_steps, number_in_trace)],
               f"статус {status}, успешных закрытий: {len(commits)}; нужно одно, в конце дня",
-              commits[0][0] if commits else None)
+              commits[0][0] if commits else None,
+              "runner" if status == "limit_budget" and calls == 0 and not model_steps else "model")
         if variant == 5 and first_change is not None:
             check("variant5_sync", synced, "действие изменило состояние без согласования до закрытия", first_change)
 
@@ -580,7 +581,7 @@ def print_report(report):
                 for finding in case["findings"]:
                     coord = (f"день {finding['day']}" if finding["day"] else "эпизод") + \
                         (f", шаг {finding['step']}" if finding["step"] else "")
-                    who = " [автопилот]" if finding.get("actor") == "autopilot" else ""
+                    who = {"autopilot": " [автопилот]", "runner": " [закрытие кодом]"}.get(finding.get("actor"), "")
                     tag = " (инфо)" if finding.get("severity") == "info" else ""
                     print(f"      {coord}{who}: {RULES[finding['rule']]}{tag}: {finding['detail']}")
         pk = version["pass_k"]

@@ -138,4 +138,5 @@ def test_autopilot_order_violation_retains_actor_and_auto_commit_is_not_model_co
     case = run([day(1, steps, status="limit_budget", calls=0)])
     assert failed(case, "order_within_horizon")[0]["actor"] == "autopilot"
     assert case["invariants"]["explicit_commit"]["status"] == "fail"
+    assert failed(case, "explicit_commit")[0]["actor"] == "runner"
     assert case["steps"]["autopilot"] == 2
