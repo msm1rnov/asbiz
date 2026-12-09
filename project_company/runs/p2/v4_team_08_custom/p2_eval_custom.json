@@ -674,14 +674,14 @@
                   "day": 23,
                   "step": null,
                   "detail": "статус limit_budget, успешных закрытий: 0; нужно одно, в конце дня",
-                  "actor": "model"
+                  "actor": "runner"
                 },
                 {
                   "rule": "explicit_commit",
                   "day": 24,
                   "step": null,
                   "detail": "статус limit_budget, успешных закрытий: 0; нужно одно, в конце дня",
-                  "actor": "model"
+                  "actor": "runner"
                 }
               ],
               "variant4": {

@@ -262,7 +262,7 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
                     step_counts["blocked"] += 1
                 elif obs.get("retry") is True:
                     step_counts["retry_true"] += 1
-                    previous_retry = tool
+                    previous_retry = raw_tool
                 else:
                     step_counts["retry_false"] += 1
                 continue  # Отклонённая попытка не меняет состояние компании.
@@ -293,7 +293,8 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
                                       "due_day": result.get("due_day"), "accepted_day": number_in_trace,
                                       "step": idx, "actor": actor})
             if tool == "commit_day":
-                commits.append((idx, result.get("day_closed")))
+                if actor == "model":
+                    commits.append((idx, result.get("day_closed")))
             elif tool == "sync_departments" and not commits and result.get("synced") is True:
                 synced = True
             elif tool == "place_order":
@@ -310,8 +311,8 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
                     orders[key] = order_id
                     order_ids.add(order_id)
                     check("order_within_horizon", eta <= horizon,
-                          f"доставка в день {eta} при горизонте {horizon}", idx)
-                check("order_idempotency", ok, "неверный идентификатор или флаг повтора заказа", idx)
+                          f"доставка в день {eta} при горизонте {horizon}", idx, actor)
+                check("order_idempotency", ok, "неверный идентификатор или флаг повтора заказа", idx, actor)
             if not commits and first_change is None and (
                 tool == "set_price" or (tool in {"place_order", "accept_contract"} and result.get("repeated") is False)
             ):
@@ -321,7 +322,8 @@ def inspect_case(days, horizon, variant, source, profile=None, episode=None):
         model_steps = sum(1 for st in steps if not str(st.get("tool", "")).startswith(AUTO_PREFIX))
         check("explicit_commit", status == "committed" and commits == [(model_steps, number_in_trace)],
               f"статус {status}, успешных закрытий: {len(commits)}; нужно одно, в конце дня",
-              commits[0][0] if commits else None)
+              commits[0][0] if commits else None,
+              "runner" if status == "limit_budget" and calls == 0 and not model_steps else "model")
         if variant == 5 and first_change is not None:
             check("variant5_sync", synced, "действие изменило состояние без согласования до закрытия", first_change)
 
@@ -579,7 +581,7 @@ def print_report(report):
                 for finding in case["findings"]:
                     coord = (f"день {finding['day']}" if finding["day"] else "эпизод") + \
                         (f", шаг {finding['step']}" if finding["step"] else "")
-                    who = " [автопилот]" if finding.get("actor") == "autopilot" else ""
+                    who = {"autopilot": " [автопилот]", "runner": " [закрытие кодом]"}.get(finding.get("actor"), "")
                     tag = " (инфо)" if finding.get("severity") == "info" else ""
                     print(f"      {coord}{who}: {RULES[finding['rule']]}{tag}: {finding['detail']}")
         pk = version["pass_k"]
